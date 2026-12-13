@@ -2,7 +2,7 @@
 
 # 🗂️ Desktop File Sorter
 
-### Less clutter. More clarity.
+### Lebih rapi. Lebih mudah.
 
 Aplikasi desktop Windows ringan untuk merapikan file secara otomatis ke dalam folder berdasarkan ekstensi file.
 
@@ -21,9 +21,9 @@ Aplikasi desktop Windows ringan untuk merapikan file secara otomatis ke dalam fo
 
 ## Apa itu Desktop File Sorter?
 
-Folder Downloads atau Desktop sering kali dipenuhi berbagai jenis file. Desktop File Sorter membantu merapikannya tanpa harus memindahkan file satu per satu secara manual.
+Folder Downloads dan Desktop bisa cepat berantakan. Desktop File Sorter membantu merapikannya tanpa harus memindahkan file satu per satu secara manual.
 
-Pilih folder, pindai file, periksa preview, lalu konfirmasi. Aplikasi akan memindahkan file yang didukung ke dalam folder sesuai ekstensinya.
+Pilih folder, pindai file di dalamnya, periksa pratinjau hasil pengelompokan, lalu konfirmasi. Aplikasi akan memindahkan file yang didukung ke dalam folder berdasarkan ekstensinya.
 
 ### Sebelum dan sesudah
 
@@ -219,6 +219,6 @@ Proyek ini menggunakan [MIT License](LICENSE).
 
 Dibuat oleh [Bagaas-ind](https://github.com/Bagaas-ind)
 
-Jika proyek ini bermanfaat, dukung dengan memberikan ⭐ Star di GitHub.
+Jika proyek ini bermanfaat, pertimbangkan untuk memberikan ⭐ Star di GitHub.
 
 </div>
