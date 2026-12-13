@@ -1,5 +1,6 @@
 import json
 import os
+import tempfile
 from pathlib import Path
 from app.utils import get_default_downloads_dir
 
@@ -32,8 +33,17 @@ class SettingsManager:
     def save_settings(self):
         try:
             self.appdata_dir.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, 'w', encoding='utf-8') as f:
-                json.dump(self.settings, f, indent=4, ensure_ascii=False)
+            temp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=self.appdata_dir, prefix='settings-', suffix='.tmp', delete=False) as temp_file:
+                    temp_path = Path(temp_file.name)
+                    json.dump(self.settings, temp_file, indent=4, ensure_ascii=False)
+                    temp_file.flush()
+                    os.fsync(temp_file.fileno())
+                os.replace(temp_path, self.settings_file)
+            finally:
+                if temp_path and temp_path.exists():
+                    temp_path.unlink()
         except Exception as e:
             print(f"Gagal menyimpan settings: {e}")
 
