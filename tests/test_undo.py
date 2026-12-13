@@ -13,6 +13,18 @@ class TestUndo(unittest.TestCase):
     def tearDown(self):
         self.test_dir.cleanup()
 
+    def test_undo_does_not_overwrite_existing_original_file(self):
+        organizer = FileOrganizer(self.test_path)
+        success, _ = organizer.organize()
+        self.sample_file.write_text("newer file", encoding="utf-8")
+
+        success_undo, errors_undo = FileOrganizer.undo_operation(success)
+
+        self.assertEqual(success_undo, [])
+        self.assertEqual(len(errors_undo), 1)
+        self.assertEqual(self.sample_file.read_text(encoding="utf-8"), "newer file")
+        self.assertTrue((self.test_path / "XLSX" / "laporan.xlsx").exists())
+
     def test_undo_restoration(self):
         organizer = FileOrganizer(self.test_path)
         success, _ = organizer.organize()
