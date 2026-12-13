@@ -1,5 +1,6 @@
 import json
 import os
+import tempfile
 from datetime import datetime
 from uuid import uuid4
 from pathlib import Path
@@ -30,8 +31,17 @@ class HistoryManager:
     def _save_data(self, data: list):
         try:
             self.appdata_dir.mkdir(parents=True, exist_ok=True)
-            with open(self.history_file, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=4, ensure_ascii=False)
+            temp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=self.appdata_dir, prefix='history-', suffix='.tmp', delete=False) as temp_file:
+                    temp_path = Path(temp_file.name)
+                    json.dump(data, temp_file, indent=4, ensure_ascii=False)
+                    temp_file.flush()
+                    os.fsync(temp_file.fileno())
+                os.replace(temp_path, self.history_file)
+            finally:
+                if temp_path and temp_path.exists():
+                    temp_path.unlink()
         except Exception as e:
             print(f"Gagal menyimpan riwayat: {e}")
 
