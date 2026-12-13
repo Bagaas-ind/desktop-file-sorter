@@ -1,0 +1,42 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from app.history import HistoryManager
+
+
+class TestHistoryManager(unittest.TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.appdata = Path(self.temp_dir.name)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def make_manager(self):
+        with patch.dict(os.environ, {"APPDATA": str(self.appdata)}):
+            return HistoryManager()
+
+    def test_batch_ids_are_unique_within_same_second(self):
+        manager = self.make_manager()
+        operation = [{"filename": "report.pdf"}]
+
+        manager.add_batch_record("C:/Downloads", operation)
+        manager.add_batch_record("C:/Downloads", operation)
+
+        records = manager.get_all_history()
+        self.assertEqual(len(records), 2)
+        self.assertNotEqual(records[0]["id"], records[1]["id"])
+
+    def test_invalid_history_root_is_ignored_safely(self):
+        manager = self.make_manager()
+        manager.history_file.write_text(json.dumps({"unexpected": "object"}), encoding="utf-8")
+
+        self.assertEqual(manager.get_all_history(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
