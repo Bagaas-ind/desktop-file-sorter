@@ -18,7 +18,13 @@ class SettingsManager:
             if self.settings_file.exists():
                 with open(self.settings_file, 'r', encoding='utf-8') as f:
                     data = json.load(f)
-                    default_settings.update(data)
+                    if isinstance(data, dict):
+                        target_folder = data.get('target_folder')
+                        show_confirmation = data.get('show_confirmation')
+                        if isinstance(target_folder, str) and target_folder.strip():
+                            default_settings['target_folder'] = target_folder
+                        if isinstance(show_confirmation, bool):
+                            default_settings['show_confirmation'] = show_confirmation
         except Exception:
             pass
         return default_settings
