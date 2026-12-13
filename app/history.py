@@ -23,7 +23,8 @@ class HistoryManager:
         try:
             if self.history_file.exists():
                 with open(self.history_file, 'r', encoding='utf-8') as f:
-                    return json.load(f)
+                    data = json.load(f)
+                    return data if isinstance(data, list) else []
         except Exception:
             pass
         return []
