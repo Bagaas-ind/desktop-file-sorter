@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime
+from uuid import uuid4
 from pathlib import Path
 
 class HistoryManager:
@@ -40,7 +41,7 @@ class HistoryManager:
         
         history = self._load_data()
         batch_record = {
-            'id': datetime.now().strftime('%Y%m%d_%H%M%S'),
+            'id': uuid4().hex,
             'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
             'target_dir': str(target_dir),
             'total_files': len(operations),
