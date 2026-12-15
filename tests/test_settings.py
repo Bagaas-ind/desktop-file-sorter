@@ -33,6 +33,16 @@ class TestSettingsManager(unittest.TestCase):
         self.assertEqual(manager.get("target_folder"), str(Path.home() / "Downloads"))
         self.assertIs(manager.get("show_confirmation"), True)
 
+    def test_malformed_json_falls_back_to_defaults(self):
+        settings_file = self.appdata / "DesktopFileSorter" / "settings.json"
+        settings_file.parent.mkdir(parents=True)
+        settings_file.write_text("{broken json", encoding="utf-8")
+
+        manager = self.make_manager()
+
+        self.assertEqual(manager.get("target_folder"), str(Path.home() / "Downloads"))
+        self.assertIs(manager.get("show_confirmation"), True)
+
     def test_valid_values_are_preserved(self):
         settings_file = self.appdata / "DesktopFileSorter" / "settings.json"
         settings_file.parent.mkdir(parents=True)
