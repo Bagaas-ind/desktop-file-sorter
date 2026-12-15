@@ -10,6 +10,7 @@ class TestScanner(unittest.TestCase):
         (self.test_path / "sample.pdf").touch()
         (self.test_path / "sample.zip").touch()
         (self.test_path / ".hidden_file.txt").touch()
+        (self.test_path / "README").touch()
         sub_folder = self.test_path / "subfolder"
         sub_folder.mkdir()
         (sub_folder / "inner.txt").touch()
@@ -18,13 +19,26 @@ class TestScanner(unittest.TestCase):
         self.test_dir.cleanup()
 
     def test_scanner_detection(self):
-        scanner = FileScanner(self.test_path)
-        files = scanner.scan()
-        file_names = [f['name'] for f in files]
+        files = FileScanner(self.test_path).scan()
+        file_names = [item["name"] for item in files]
         self.assertIn("sample.pdf", file_names)
         self.assertIn("sample.zip", file_names)
+        self.assertIn("README", file_names)
         self.assertNotIn(".hidden_file.txt", file_names)
         self.assertNotIn("inner.txt", file_names)
 
-if __name__ == '__main__':
+    def test_missing_directory_returns_empty_result(self):
+        missing = self.test_path / "does-not-exist"
+        self.assertEqual(FileScanner(missing).scan(), [])
+
+    def test_scanner_skips_symbolic_links(self):
+        link = self.test_path / "linked.pdf"
+        try:
+            link.symlink_to(self.test_path / "sample.pdf")
+        except (OSError, NotImplementedError):
+            self.skipTest("Symbolic links are unavailable on this platform")
+        names = [item["name"] for item in FileScanner(self.test_path).scan()]
+        self.assertNotIn("linked.pdf", names)
+
+if __name__ == "__main__":
     unittest.main()
