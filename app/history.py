@@ -25,7 +25,13 @@ class HistoryManager:
                 with open(self.history_file, 'r', encoding='utf-8') as f:
                     data = json.load(f)
                     return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
-        except Exception:
+        except json.JSONDecodeError:
+            backup_name = "history.corrupt-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".json"
+            try:
+                self.history_file.replace(self.appdata_dir / backup_name)
+            except OSError:
+                pass
+        except OSError:
             pass
         return []
 
