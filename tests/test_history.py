@@ -37,6 +37,16 @@ class TestHistoryManager(unittest.TestCase):
 
         self.assertEqual(manager.get_all_history(), [])
 
+    def test_malformed_history_is_moved_to_recovery_file(self):
+        manager = self.make_manager()
+        manager.history_file.write_text("{broken json", encoding="utf-8")
+
+        self.assertEqual(manager.get_all_history(), [])
+        backups = list(manager.appdata_dir.glob("history.corrupt-*.json"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(encoding="utf-8"), "{broken json")
+        self.assertFalse(manager.history_file.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
