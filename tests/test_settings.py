@@ -43,6 +43,16 @@ class TestSettingsManager(unittest.TestCase):
         self.assertEqual(manager.get("target_folder"), str(Path.home() / "Downloads"))
         self.assertIs(manager.get("show_confirmation"), True)
 
+    def test_set_rejects_unknown_keys_and_invalid_types(self):
+        manager = self.make_manager()
+
+        with self.assertRaises(KeyError):
+            manager.set("unexpected", True)
+        with self.assertRaises(ValueError):
+            manager.set("show_confirmation", "yes")
+        with self.assertRaises(ValueError):
+            manager.set("target_folder", "   ")
+
     def test_valid_values_are_preserved(self):
         settings_file = self.appdata / "DesktopFileSorter" / "settings.json"
         settings_file.parent.mkdir(parents=True)
