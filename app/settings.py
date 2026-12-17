@@ -51,5 +51,11 @@ class SettingsManager:
         return self.settings.get(key, default)
 
     def set(self, key, value):
+        if key not in {"target_folder", "show_confirmation"}:
+            raise KeyError(f"Pengaturan tidak dikenal: {key}")
+        if key == "target_folder" and (not isinstance(value, str) or not value.strip()):
+            raise ValueError("target_folder harus berupa path yang tidak kosong.")
+        if key == "show_confirmation" and not isinstance(value, bool):
+            raise ValueError("show_confirmation harus berupa boolean.")
         self.settings[key] = value
         self.save_settings()
