@@ -15,6 +15,20 @@ class TestOrganizer(unittest.TestCase):
     def tearDown(self):
         self.test_dir.cleanup()
 
+    def test_progress_callback_reports_each_processed_file(self):
+        progress = []
+        organizer = FileOrganizer(self.test_path)
+
+        success, errors = organizer.organize(
+            progress_callback=lambda current, total, name: progress.append((current, total, name))
+        )
+
+        self.assertEqual(len(success), 2)
+        self.assertEqual(errors, [])
+        self.assertEqual([item[0] for item in progress], [1, 2])
+        self.assertTrue(all(item[1] == 2 for item in progress))
+        self.assertEqual({item[2] for item in progress}, {"dokumen.pdf", "aplikasi.exe"})
+
     def test_organize_and_collision_avoidance(self):
         organizer = FileOrganizer(self.test_path)
         success, errors = organizer.organize()
