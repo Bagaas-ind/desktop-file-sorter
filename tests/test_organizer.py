@@ -46,5 +46,51 @@ class TestOrganizer(unittest.TestCase):
         pdf_dest_collision = self.test_path / "PDF" / "dokumen (1).pdf"
         self.assertTrue(pdf_dest_collision.exists())
 
+    def test_undo_restores_all_organized_files(self):
+        success, errors = FileOrganizer(self.test_path).organize()
+        self.assertEqual(errors, [])
+
+        restored, undo_errors = FileOrganizer.undo_operation(success)
+
+        self.assertEqual(len(restored), 2)
+        self.assertEqual(undo_errors, [])
+        self.assertTrue(self.pdf_file.is_file())
+        self.assertTrue(self.exe_file.is_file())
+
+    def test_undo_refuses_to_replace_an_existing_original_file(self):
+        success, errors = FileOrganizer(self.test_path).organize()
+        self.assertEqual(errors, [])
+        self.pdf_file.write_text("keep this content", encoding="utf-8")
+
+        restored, undo_errors = FileOrganizer.undo_operation(success)
+
+        self.assertEqual(len(restored), 1)
+        self.assertEqual(len(undo_errors), 1)
+        self.assertEqual(self.pdf_file.read_text(encoding="utf-8"), "keep this content")
+
+    def test_undo_reports_a_missing_organized_file(self):
+        success, errors = FileOrganizer(self.test_path).organize()
+        self.assertEqual(errors, [])
+        Path(success[0]["new_path"]).unlink()
+
+        restored, undo_errors = FileOrganizer.undo_operation(success)
+
+        self.assertEqual(len(restored), 1)
+        self.assertEqual(len(undo_errors), 1)
+        self.assertIn("tidak ditemukan", undo_errors[0]["reason"])
+
+    def test_organize_reports_empty_folder_without_errors(self):
+        self.pdf_file.unlink()
+        self.exe_file.unlink()
+        progress = []
+
+        success, errors = FileOrganizer(self.test_path).organize(
+            progress_callback=lambda *args: progress.append(args)
+        )
+
+        self.assertEqual(success, [])
+        self.assertEqual(errors, [])
+        self.assertEqual(progress, [])
+
 if __name__ == '__main__':
     unittest.main()
