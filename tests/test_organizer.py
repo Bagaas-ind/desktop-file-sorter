@@ -3,6 +3,7 @@ import tempfile
 from pathlib import Path
 from app.organizer import FileOrganizer
 
+
 class TestOrganizer(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.TemporaryDirectory()
@@ -91,6 +92,18 @@ class TestOrganizer(unittest.TestCase):
         self.assertEqual(success, [])
         self.assertEqual(errors, [])
         self.assertEqual(progress, [])
+
+    def test_organize_preserves_file_contents_after_move(self):
+        expected_pdf = self.pdf_file.read_text(encoding="utf-8")
+        expected_exe = self.exe_file.read_text(encoding="utf-8")
+
+        success, errors = FileOrganizer(self.test_path).organize()
+
+        self.assertEqual(errors, [])
+        moved = {item["filename"]: Path(item["new_path"]) for item in success}
+        self.assertEqual(moved["dokumen.pdf"].read_text(encoding="utf-8"), expected_pdf)
+        self.assertEqual(moved["aplikasi.exe"].read_text(encoding="utf-8"), expected_exe)
+
 
 if __name__ == '__main__':
     unittest.main()
