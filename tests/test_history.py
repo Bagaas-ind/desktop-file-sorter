@@ -47,6 +47,20 @@ class TestHistoryManager(unittest.TestCase):
         self.assertEqual(backups[0].read_text(encoding="utf-8"), "{broken json")
         self.assertFalse(manager.history_file.exists())
 
+    def test_mark_as_undone_updates_only_the_matching_batch(self):
+        manager = self.make_manager()
+        manager.add_batch_record("C:/First", [{"filename": "first.pdf"}])
+        manager.add_batch_record("C:/Second", [{"filename": "second.pdf"}])
+        records = manager.get_all_history()
+        target_id = records[1]["id"]
+
+        manager.mark_as_undone(target_id)
+
+        updated = manager.get_all_history()
+        self.assertFalse(updated[0]["undone"])
+        self.assertTrue(updated[1]["undone"])
+        self.assertEqual(updated[1]["id"], target_id)
+
 
 if __name__ == "__main__":
     unittest.main()
