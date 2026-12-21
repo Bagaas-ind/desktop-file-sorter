@@ -66,6 +66,16 @@ class TestSettingsManager(unittest.TestCase):
         self.assertEqual(manager.get("target_folder"), "D:/Files")
         self.assertIs(manager.get("show_confirmation"), False)
 
+    def test_updated_settings_survive_a_new_manager_instance(self):
+        manager = self.make_manager()
+        manager.set("target_folder", "D:/Archive")
+        manager.set("show_confirmation", False)
+
+        reloaded = self.make_manager()
+
+        self.assertEqual(reloaded.get("target_folder"), "D:/Archive")
+        self.assertIs(reloaded.get("show_confirmation"), False)
+
 
 if __name__ == "__main__":
     unittest.main()
