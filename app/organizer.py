@@ -9,25 +9,18 @@ class FileOrganizer:
         self.target_dir = Path(target_dir)
 
     def organize(self, files=None, progress_callback=None) -> tuple:
-        """Move the supplied scan results, or scan the target folder when omitted.
-
-        Passing scan results keeps the operation aligned with the preview shown
-        in the GUI. Every source is revalidated before it is moved.
-        """
+        """Move supplied scan results, revalidating every source before moving."""
         if files is None:
             files = FileScanner(self.target_dir).scan()
 
-        success_ops = []
-        error_ops = []
+        success_ops, error_ops = [], []
         total = len(files)
         target_root = self.target_dir.resolve()
 
         for index, file_info in enumerate(files):
             src_path = Path(file_info.get("path", ""))
             category = file_info.get("category", "")
-
             try:
-                # Only organize regular files directly inside the selected folder.
                 if src_path.parent.resolve() != target_root:
                     raise ValueError("File berada di luar folder target.")
                 if src_path.is_symlink() or not src_path.is_file():
@@ -37,32 +30,26 @@ class FileOrganizer:
 
                 dest_dir = self.target_dir / category
                 dest_dir.mkdir(parents=True, exist_ok=True)
+                if dest_dir.is_symlink() or dest_dir.resolve().parent != target_root:
+                    raise ValueError("Folder kategori tidak boleh berupa symbolic link.")
 
-                final_dest_path = dest_dir / src_path.name
+                destination = dest_dir / src_path.name
                 counter = 1
-                while final_dest_path.exists():
-                    final_dest_path = dest_dir / f"{src_path.stem} ({counter}){src_path.suffix}"
+                while destination.exists():
+                    destination = dest_dir / f"{src_path.stem} ({counter}){src_path.suffix}"
                     counter += 1
 
-                shutil.move(str(src_path), str(final_dest_path))
+                shutil.move(str(src_path), str(destination))
                 success_ops.append({
                     "filename": src_path.name,
                     "original_path": str(src_path),
-                    "new_path": str(final_dest_path),
+                    "new_path": str(destination),
                     "category": category,
                 })
             except (OSError, ValueError) as exc:
-                error_ops.append({
-                    "filename": src_path.name or "unknown",
-                    "path": str(src_path),
-                    "error": str(exc),
-                })
+                error_ops.append({"filename": src_path.name or "unknown", "path": str(src_path), "error": str(exc)})
             except Exception as exc:
-                error_ops.append({
-                    "filename": src_path.name or "unknown",
-                    "path": str(src_path),
-                    "error": str(exc),
-                })
+                error_ops.append({"filename": src_path.name or "unknown", "path": str(src_path), "error": str(exc)})
 
             if progress_callback:
                 progress_callback(index + 1, total, src_path.name)
@@ -70,38 +57,40 @@ class FileOrganizer:
         return success_ops, error_ops
 
     @staticmethod
-    def undo_operation(operation_record: list, progress_callback=None) -> tuple:
-        success_undo = []
-        error_undo = []
-
+    def undo_operation(operation_record: list, allowed_root: Path, progress_callback=None) -> tuple:
+        """Restore files only when recorded paths stay inside the selected folder."""
+        success_undo, error_undo = [], []
+        root = Path(allowed_root).resolve()
         total = len(operation_record)
+
         for index, record in enumerate(operation_record):
             current_path = Path(record["new_path"])
             original_path = Path(record["original_path"])
-
+            filename = record.get("filename", current_path.name)
             try:
-                if current_path.exists():
-                    if original_path.exists():
-                        error_undo.append({
-                            "filename": record["filename"],
-                            "reason": "Lokasi awal sudah terisi file lain.",
-                        })
-                    else:
-                        original_path.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.move(str(current_path), str(original_path))
-                        success_undo.append(record)
-                else:
-                    error_undo.append({
-                        "filename": record["filename"],
-                        "reason": "File di lokasi tujuan sudah tidak ditemukan.",
-                    })
+                category = record.get("category", "")
+                if not category or Path(category).name != category or category in {".", ".."}:
+                    raise ValueError("Kategori riwayat tidak valid.")
+                expected_category_dir = root / category
+
+                # Local JSON history is untrusted input, not an arbitrary move instruction.
+                if original_path.parent.resolve() != root:
+                    raise ValueError("Lokasi asal riwayat berada di luar folder target.")
+                if current_path.parent.resolve() != expected_category_dir.resolve():
+                    raise ValueError("Lokasi file riwayat berada di luar folder kategori.")
+                if current_path.is_symlink() or not current_path.is_file():
+                    raise FileNotFoundError("File hasil perapian tidak ditemukan atau bukan file biasa.")
+                if original_path.exists():
+                    raise FileExistsError("Lokasi awal sudah terisi file lain.")
+
+                shutil.move(str(current_path), str(original_path))
+                success_undo.append(record)
+            except (OSError, ValueError) as exc:
+                error_undo.append({"filename": filename, "reason": str(exc)})
             except Exception as exc:
-                error_undo.append({
-                    "filename": record["filename"],
-                    "reason": str(exc),
-                })
+                error_undo.append({"filename": filename, "reason": str(exc)})
 
             if progress_callback:
-                progress_callback(index + 1, total, record["filename"])
+                progress_callback(index + 1, total, filename)
 
         return success_undo, error_undo
