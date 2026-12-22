@@ -183,7 +183,10 @@ class DesktopFileSorterApp:
 
         def task():
             organizer = FileOrganizer(self.target_dir)
-            success, errors = organizer.organize()
+            # Use the exact scan results shown in the preview instead of silently
+            # performing a second, potentially different scan.
+            preview_files = list(self.scanned_files)
+            success, errors = organizer.organize(files=preview_files)
             if success:
                 self.history_mgr.add_batch_record(str(self.target_dir), success)
             self.root.after(0, lambda: self.finish_organize(success, errors))
