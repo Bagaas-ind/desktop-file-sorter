@@ -4,26 +4,28 @@
 
 ### Lebih rapi. Lebih mudah.
 
-Aplikasi desktop Windows ringan untuk merapikan file secara otomatis ke dalam folder berdasarkan ekstensi file.
+Aplikasi desktop Windows ringan untuk membantu merapikan file ke dalam folder berdasarkan ekstensi — dengan preview sebelum file dipindahkan.
 
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4?style=for-the-badge&logo=windows)](https://www.microsoft.com/windows)
 [![Tkinter](https://img.shields.io/badge/GUI-Tkinter-444444?style=for-the-badge)](https://docs.python.org/3/library/tkinter.html)
 [![MIT License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
 
 [English](README.md) | **Bahasa Indonesia**
 
-[▶ Tonton Demo](https://github.com/Bagaas-ind/desktop-file-sorter/issues/1) · [Laporkan Bug](https://github.com/Bagaas-ind/desktop-file-sorter/issues) · [Lihat Repository](https://github.com/Bagaas-ind/desktop-file-sorter)
+[▶ Tonton Demo](https://github.com/Bagaas-ind/desktop-file-sorter/issues/1) · [Laporkan Bug](https://github.com/Bagaas-ind/desktop-file-sorter/issues) · [Lihat Releases](https://github.com/Bagaas-ind/desktop-file-sorter/releases)
 
 </div>
 
 ---
 
-## Apa itu Desktop File Sorter?
+## Gambaran umum
 
-Folder Downloads dan Desktop bisa cepat berantakan. Desktop File Sorter membantu merapikannya tanpa harus memindahkan file satu per satu secara manual.
+Folder Downloads yang penuh file sering membuat dokumen penting sulit ditemukan. Desktop File Sorter membantu merapikannya dengan alur sederhana:
 
-Pilih folder, pindai file di dalamnya, periksa pratinjau hasil pengelompokan, lalu konfirmasi. Aplikasi akan memindahkan file yang didukung ke dalam folder berdasarkan ekstensinya.
+**Pilih folder → Pindai file → Periksa preview → Rapikan.**
+
+Aplikasi mengelompokkan file ke dalam folder berdasarkan ekstensi. Contohnya, PDF masuk ke folder `PDF/`, gambar ke folder sesuai ekstensinya, dan paket installer yang didukung ke folder `INSTALLER/`.
 
 ### Sebelum dan sesudah
 
@@ -40,40 +42,38 @@ Downloads/                              Downloads/
                                             └── setup.exe
 ```
 
-**Alur sederhana:** Pilih folder → Pindai → Periksa → Rapikan.
-
 ## Fitur utama
 
 | Fitur | Penjelasan |
 | --- | --- |
-| Pilih folder | Rapikan folder Downloads secara default atau pilih folder lain. |
-| Scan dan preview | Lihat file yang ditemukan beserta folder tujuan sebelum dipindahkan. |
-| Pengelompokan otomatis | Kelompokkan file seperti PDF, JPG, ZIP, DOCX, MP4, dan ekstensi lain yang didukung. |
-| Pengelompokan installer | Masukkan file installer yang didukung ke folder `INSTALLER`. |
-| Perlindungan file duplikat | File yang sudah ada tidak ditimpa; nama file baru akan diberi nomor. |
-| Riwayat operasi | Lihat proses perapian yang pernah dilakukan. |
-| Undo | Kembalikan file ke lokasi asal selama lokasi tersebut masih tersedia. |
-| Proses lokal | File dirapikan langsung di komputer, tanpa akun atau layanan online. |
+| Pilih folder | Gunakan folder Downloads Windows atau pilih folder lain. |
+| Scan dan preview | Periksa file yang ditemukan beserta folder tujuan sebelum proses dimulai. |
+| Pengelompokan otomatis | Kelompokkan dokumen, gambar, audio, video, arsip, dan file kode berdasarkan ekstensi. |
+| Pengelompokan installer | Masukkan paket installer yang didukung ke folder `INSTALLER`. |
+| Perlindungan nama duplikat | Tambahkan nomor pada nama file jika nama tujuan sudah digunakan, bukan sengaja menimpa file yang ada. |
+| Riwayat operasi | Lihat kembali batch perapian sebelumnya. |
+| Undo | Kembalikan file ke lokasi awal selama lokasi tersebut masih tersedia. |
+| Proses lokal | Pengelolaan file dan pengaturan aplikasi dilakukan secara lokal, tanpa akun atau layanan online. |
 
 ## Cara menggunakan aplikasi
 
 1. Jalankan aplikasi.
-2. Buka **Settings** dan periksa folder yang akan dirapikan. Secara default, aplikasi menggunakan folder **Downloads** Windows.
-3. Untuk memilih lokasi lain, klik **Browse**, pilih folder, lalu simpan.
-4. Buka **Organize Files**, kemudian klik **Scan Ulang**.
-5. Periksa hasil pemindaian dan folder tujuan file.
-6. Klik **RAPIKAN DOWNLOADS SEKARANG**, lalu konfirmasi.
-7. Buka **History** untuk melihat riwayat atau menggunakan **Undo** jika diperlukan.
+2. Buka **Settings** dan periksa folder tujuan. Secara default, aplikasi menggunakan folder **Downloads** Windows.
+3. Pilih **Browse** jika ingin menggunakan folder lain, lalu simpan pengaturan.
+4. Buka **Organize Files**, kemudian pilih **Scan Ulang**.
+5. Periksa daftar file dan folder tujuan yang ditampilkan.
+6. Pilih **RAPIKAN DOWNLOADS SEKARANG**, lalu konfirmasi prosesnya.
+7. Buka **History** untuk melihat batch sebelumnya atau gunakan **Undo** jika ingin mengembalikan file.
 
-> **Penting:** Aplikasi hanya memindai file yang berada langsung di dalam folder pilihan. Isi subfolder tidak dipindai secara rekursif.
+> **Cakupan pemindaian:** Aplikasi hanya memindai file yang berada langsung di dalam folder pilihan. Isi subfolder tidak dipindai secara rekursif.
 
 ## Bagian-bagian aplikasi
 
 | Bagian | Fungsi |
 | --- | --- |
 | Dashboard | Menampilkan folder pilihan dan ringkasan jumlah file serta kategori. |
-| Organize Files | Memindai file, menampilkan preview tujuan, dan menjalankan proses perapian. |
-| History | Menampilkan riwayat operasi dan menyediakan fitur Undo. |
+| Organize Files | Memindai file, menampilkan preview, dan menjalankan proses perapian. |
+| History | Menampilkan batch sebelumnya dan menyediakan fitur Undo. |
 | Settings | Mengubah folder tujuan dan pengaturan konfirmasi. |
 | About | Menampilkan informasi aplikasi. |
 
@@ -82,16 +82,16 @@ Downloads/                              Downloads/
 ### Persyaratan
 
 - Windows 10 atau Windows 11.
-- Disarankan Python 3.12 atau lebih baru.
-- Tkinter (biasanya sudah termasuk dalam installer Python standar untuk Windows).
-- Git hanya diperlukan jika memilih metode clone.
+- Python 3.12 atau lebih baru (versi yang digunakan pada workflow CI).
+- Tkinter, biasanya sudah termasuk dalam installer Python standar untuk Windows.
+- Git bersifat opsional dan hanya diperlukan jika memilih metode clone.
 
-### Pilihan 1 — Download ZIP (paling mudah)
+### Pilihan 1 — Download ZIP
 
 1. Buka halaman [repository](https://github.com/Bagaas-ind/desktop-file-sorter).
-2. Klik **Code → Download ZIP**.
+2. Pilih **Code → Download ZIP**.
 3. Ekstrak file ZIP.
-4. Buka folder hasil ekstrak (folder yang berisi file `main.py`).
+4. Buka folder hasil ekstrak yang berisi `main.py`.
 5. Buka PowerShell atau Command Prompt di folder tersebut.
 6. Jalankan:
 
@@ -101,9 +101,7 @@ python main.py
 
 ### Pilihan 2 — Clone dengan Git
 
-Instal [Python](https://www.python.org/downloads/windows/) dan [Git](https://git-scm.com/download/win) terlebih dahulu. Saat memasang Python, aktifkan opsi **Add Python to PATH**.
-
-Kemudian jalankan:
+Pasang [Python](https://www.python.org/downloads/windows/) dan [Git](https://git-scm.com/download/win) terlebih dahulu. Saat memasang Python, aktifkan opsi **Add Python to PATH**.
 
 ```powershell
 git clone https://github.com/Bagaas-ind/desktop-file-sorter.git
@@ -111,100 +109,91 @@ cd desktop-file-sorter
 python main.py
 ```
 
-### Apakah perlu memasang dependency?
+### Dependency
 
-Biasanya tidak. Aplikasi menggunakan standard library Python, termasuk Tkinter. Jadi, kamu tidak perlu memasang package tambahan hanya untuk menjalankannya.
+Aplikasi menggunakan standard library Python, termasuk Tkinter. Jadi, tidak diperlukan package pihak ketiga hanya untuk menjalankan aplikasi.
 
-File `requirements.txt` berisi tools opsional untuk pengujian dan proses build. Pasang hanya jika dibutuhkan:
+Tools opsional di dalam `requirements.txt` digunakan untuk pengembangan dan packaging:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-## Keamanan dan hal penting
+## Keamanan dan batasan
 
-Baca beberapa catatan ini sebelum merapikan file penting:
+Aplikasi memindahkan file antarfolder. Sebelum menggunakannya pada data penting, perhatikan hal berikut:
 
-- **Periksa preview terlebih dahulu.** Pastikan file dan folder tujuan sudah sesuai sebelum konfirmasi.
-- **Coba folder uji.** Mulailah dengan beberapa salinan file di folder sementara.
-- **File dipindahkan, bukan sengaja dihapus.** Aplikasi dirancang untuk memindahkan file ke folder kategori.
-- **File yang sudah ada dilindungi.** Jika nama file sudah digunakan di folder tujuan, aplikasi menambahkan nomor agar file lama tidak tertimpa.
-- **Undo memiliki batasan.** File tidak dapat dikembalikan jika lokasi asalnya sudah ditempati file lain.
-- **Tetap simpan backup.** Undo bukan pengganti backup terpisah.
-- **Jangan hentikan proses.** Hindari menutup aplikasi atau mematikan Windows saat file sedang dipindahkan.
+- **Periksa sebelum konfirmasi.** Pastikan preview dan folder tujuan sudah benar.
+- **Coba folder uji terlebih dahulu.** Gunakan salinan beberapa file untuk memahami hasilnya.
+- **Simpan backup terpisah.** Fitur Undo bukan pengganti sistem backup.
+- **Jangan hentikan proses secara paksa.** Hindari menutup aplikasi atau mematikan Windows saat file sedang dipindahkan.
+- **Nama file duplikat ditangani.** Organizer menggunakan nama bernomor jika nama tujuan sudah digunakan.
+- **Undo dapat berjalan sebagian.** File tidak dapat dikembalikan jika lokasi asalnya sudah ditempati file lain.
 
-### File apa saja yang dilewati?
+### File yang dilewati scanner
 
-Aplikasi tidak memindai isi subfolder secara rekursif. Aplikasi juga melewati folder, symbolic link, hidden dotfiles, dan beberapa file metadata aplikasi.
+Scanner melewati direktori, symbolic link, hidden dotfiles, dan beberapa file metadata aplikasi. Isi subfolder tidak diperiksa secara rekursif.
 
-### Di mana pengaturan dan riwayat disimpan?
+### Lokasi penyimpanan data lokal
 
-Pengaturan dan riwayat operasi disimpan secara lokal di Windows pada:
+Pengaturan dan riwayat operasi disimpan secara lokal untuk akun Windows yang sedang digunakan:
 
 ```text
 %APPDATA%\DesktopFileSorter\
 ```
 
-Data disimpan secara terpisah untuk setiap akun pengguna Windows.
+Pada sistem yang tidak memiliki environment variable Windows `APPDATA`, aplikasi menggunakan lokasi `~/.desktopfilesorter/`.
 
 ## Menjalankan pengujian
 
-Jalankan perintah berikut dari folder proyek:
+Jalankan perintah berikut dari root proyek:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-## Membuat file executable Windows (opsional)
+Perintah pengujian yang sama digunakan oleh workflow GitHub Actions pada repository ini.
 
-Kamu bisa mengemas aplikasi menjadi file executable menggunakan [PyInstaller](https://pyinstaller.org/):
+## Membuat executable Windows (opsional)
+
+Kamu bisa mengemas aplikasi sendiri menggunakan [PyInstaller](https://pyinstaller.org/):
 
 ```powershell
 python -m pip install pyinstaller
 pyinstaller --noconfirm --clean --onefile --windowed --name DesktopFileSorter main.py
 ```
 
-Hasilnya akan dibuat di:
+File executable akan dibuat di:
 
 ```text
 dist/DesktopFileSorter.exe
 ```
 
-Perintah ini digunakan untuk membuat executable sendiri. File `.exe` siap unduh hanya tersedia jika pemilik proyek mempublikasikannya di bagian **Releases**.
+File installer atau executable siap unduh **belum disediakan secara default**. Periksa bagian [Releases](https://github.com/Bagaas-ind/desktop-file-sorter/releases) jika sudah ada build yang dipublikasikan.
 
 ## Teknologi yang digunakan
 
-Proyek ini menggunakan teknologi yang ringan dan memanfaatkan fitur bawaan Python sebisa mungkin.
-
-<div align="left">
-
-[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Tkinter](https://img.shields.io/badge/GUI-Tkinter-444444?style=flat-square)](https://docs.python.org/3/library/tkinter.html)
-[![JSON](https://img.shields.io/badge/Data-JSON-000000?style=flat-square&logo=json&logoColor=white)](https://www.json.org/)
-[![PyInstaller](https://img.shields.io/badge/Build-PyInstaller-eeeeee?style=flat-square)](https://pyinstaller.org/)
-
-</div>
-
-| Teknologi | Kegunaan dalam proyek |
+| Teknologi | Peran |
 | --- | --- |
-| **Python** | Bahasa pemrograman utama. |
-| **Tkinter** | Membuat tampilan aplikasi desktop (GUI). |
-| **pathlib** | Mengelola lokasi file dan folder. |
-| **shutil** | Memindahkan file antarfolder. |
-| **JSON** | Menyimpan pengaturan dan riwayat secara lokal. |
-| **unittest** | Menjalankan pengujian otomatis proyek. |
-| **PyInstaller** | Tools opsional untuk mengemas aplikasi menjadi executable Windows. |
+| **Python** | Logika utama aplikasi. |
+| **Tkinter / ttk** | Komponen antarmuka desktop. |
+| **pathlib** | Pengelolaan path file dan direktori. |
+| **shutil** | Operasi pemindahan file. |
+| **JSON** | Penyimpanan pengaturan dan riwayat secara lokal. |
+| **unittest** | Pengujian otomatis. |
+| **PyInstaller** | Packaging opsional menjadi executable Windows. |
 
 ## Kontribusi
 
-Saran, laporan bug, dan kontribusi sangat terbuka.
+Laporan bug, saran, dan Pull Request sangat terbuka.
 
 1. Fork repository ini.
-2. Buat branch untuk perubahan.
-3. Lakukan perubahan dan pengujian.
-4. Buat Pull Request dengan penjelasan yang jelas.
+2. Buat branch khusus untuk perubahan.
+3. Tambahkan atau perbarui test jika ada perubahan perilaku.
+4. Jalankan seluruh test.
+5. Buat Pull Request dengan penjelasan masalah dan solusi yang diusulkan.
 
-Untuk melaporkan bug atau mengusulkan fitur, silakan buat [GitHub Issue](https://github.com/Bagaas-ind/desktop-file-sorter/issues).
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk panduan kontribusi. Untuk bug dan usulan fitur, gunakan [GitHub Issues](https://github.com/Bagaas-ind/desktop-file-sorter/issues).
 
 ## Lisensi
 
@@ -219,6 +208,6 @@ Proyek ini menggunakan [MIT License](LICENSE).
 
 Dibuat oleh [Bagaas-ind](https://github.com/Bagaas-ind)
 
-Jika proyek ini bermanfaat, pertimbangkan untuk memberikan ⭐ Star di GitHub.
+Jika proyek ini bermanfaat, pertimbangkan untuk memberikan ⭐.
 
 </div>
