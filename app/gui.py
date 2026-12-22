@@ -269,7 +269,7 @@ class DesktopFileSorterApp:
             target_batch = next((h for h in history_data if h['id'] == batch_id), None)
             
             if target_batch:
-                success, errors = FileOrganizer.undo_operation(target_batch['operations'])
+                success, errors = FileOrganizer.undo_operation(target_batch['operations'], Path(target_batch['target_dir']))
                 if success:
                     self.history_mgr.mark_as_undone(batch_id)
                 self.root.after(0, lambda: self.finish_undo(success, errors))
