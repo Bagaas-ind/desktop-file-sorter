@@ -189,17 +189,33 @@ class DesktopFileSorterApp:
         def task():
             organizer = FileOrganizer(target_dir)
             success, errors = organizer.organize(files=preview_files)
+            history_error = None
             if success:
-                self.history_mgr.add_batch_record(str(self.target_dir), success)
-            self.root.after(0, lambda: self.finish_organize(success, errors))
+                try:
+                    self.history_mgr.add_batch_record(str(target_dir), success)
+                except OSError as exc:
+                    history_error = str(exc)
+                    restored, restore_errors = FileOrganizer.undo_operation(success, target_dir)
+                    errors.extend(
+                        {"filename": item.get("filename", "unknown"), "error": item.get("reason", "Gagal rollback")}
+                        for item in restore_errors
+                    )
+                    if len(restored) < len(success):
+                        history_error += " Sebagian file gagal dikembalikan otomatis; periksa folder kategori."
+            self.root.after(0, lambda: self.finish_organize(success, errors, history_error))
 
         threading.Thread(target=task, daemon=True).start()
 
-    def finish_organize(self, success, errors):
+    def finish_organize(self, success, errors, history_error=None):
         msg = f"Berhasil merapikan {len(success)} file."
         if errors:
-            msg += f"\nGagal memindahkan {len(errors)} file."
-        messagebox.showinfo("Selesai", msg)
+            msg += f"\nGagal memindahkan/memulihkan {len(errors)} file."
+        if history_error:
+            msg += f"\n\nPERINGATAN RIWAYAT: {history_error}"
+        if errors or history_error:
+            messagebox.showwarning("Selesai dengan peringatan", msg)
+        else:
+            messagebox.showinfo("Selesai", msg)
         self.scanned_files = []
         self.update_treeview()
         self.refresh_dashboard()
@@ -244,7 +260,14 @@ class DesktopFileSorterApp:
         
         history_data = self.history_mgr.get_all_history()
         for item in history_data:
-            status = "Sudah di-Undo" if item.get('undone') else "Aktif"
+            operations = item.get("operations", [])
+            completed = item.get("undone_operations", [])
+            if item.get("undone"):
+                status = "Sudah di-Undo"
+            elif completed:
+                status = f"Sebagian ({len(completed)}/{len(operations)})"
+            else:
+                status = "Aktif"
             self.hist_tree.insert("", "end", values=(item['id'], item['timestamp'], item['target_dir'], item['total_files'], status), tags=(item['id'],))
 
     def run_undo_thread(self):
@@ -269,18 +292,38 @@ class DesktopFileSorterApp:
             target_batch = next((h for h in history_data if h['id'] == batch_id), None)
             
             if target_batch:
-                success, errors = FileOrganizer.undo_operation(target_batch['operations'], Path(target_batch['target_dir']))
+                operations = target_batch.get("operations", [])
+                completed = target_batch.get("undone_operations", [])
+                completed_paths = {
+                    entry.get("original_path") for entry in completed if isinstance(entry, dict)
+                }
+                pending = [
+                    entry for entry in operations
+                    if isinstance(entry, dict) and entry.get("original_path") not in completed_paths
+                ]
+                success, errors = FileOrganizer.undo_operation(
+                    pending, Path(target_batch["target_dir"])
+                )
+                persistence_error = None
                 if success:
-                    self.history_mgr.mark_as_undone(batch_id)
-                self.root.after(0, lambda: self.finish_undo(success, errors))
+                    try:
+                        self.history_mgr.mark_operations_as_undone(batch_id, success)
+                    except OSError as exc:
+                        persistence_error = str(exc)
+                self.root.after(0, lambda: self.finish_undo(success, errors, persistence_error))
 
         threading.Thread(target=task, daemon=True).start()
 
-    def finish_undo(self, success, errors):
+    def finish_undo(self, success, errors, persistence_error=None):
         msg = f"Berhasil mengembalikan {len(success)} file."
         if errors:
-            msg += f"\nGagal mengembalikan {len(errors)} file."
-        messagebox.showinfo("Selesai Undo", msg)
+            msg += f"\nGagal mengembalikan {len(errors)} file. Batch dapat dicoba kembali."
+        if persistence_error:
+            msg += f"\n\nPERINGATAN: status Undo gagal disimpan: {persistence_error}"
+        if errors or persistence_error:
+            messagebox.showwarning("Undo selesai dengan peringatan", msg)
+        else:
+            messagebox.showinfo("Selesai Undo", msg)
         self.refresh_history_list()
         self.refresh_dashboard()
 
@@ -316,14 +359,21 @@ class DesktopFileSorterApp:
 
     def save_settings(self):
         new_dir = self.ent_folder.get()
-        if Path(new_dir).exists():
-            self.target_dir = Path(new_dir)
-            self.settings.set('target_folder', str(self.target_dir))
-            self.settings.set('show_confirmation', self.var_conf.get())
+        selected_dir = Path(new_dir).expanduser()
+        if selected_dir.is_dir():
+            try:
+                self.settings.set("target_folder", str(selected_dir))
+                self.settings.set("show_confirmation", self.var_conf.get())
+            except OSError as exc:
+                messagebox.showerror("Gagal menyimpan", f"Pengaturan tidak tersimpan: {exc}")
+                return
+            self.target_dir = selected_dir
+            self.scanned_files = []
+            self.update_treeview()
             messagebox.showinfo("Berhasil", "Pengaturan berhasil disimpan.")
             self.refresh_dashboard()
         else:
-            messagebox.showerror("Error", "Direktori yang dipilih tidak valid atau tidak ditemukan.")
+            messagebox.showerror("Error", "Pilih folder yang benar-benar ada, bukan file.")
 
     def create_about_view(self):
         frame = tk.Frame(self.content_frame, bg=self.bg_color)

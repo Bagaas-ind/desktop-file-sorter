@@ -47,6 +47,31 @@ class TestHistoryManager(unittest.TestCase):
         self.assertEqual(backups[0].read_text(encoding="utf-8"), "{broken json")
         self.assertFalse(manager.history_file.exists())
 
+    def test_partial_undo_is_persisted_and_can_be_completed(self):
+        manager = self.make_manager()
+        operations = [
+            {"filename": "one.pdf", "original_path": "C:/one.pdf"},
+            {"filename": "two.pdf", "original_path": "C:/two.pdf"},
+        ]
+        manager.add_batch_record("C:/Downloads", operations)
+        batch_id = manager.get_all_history()[0]["id"]
+
+        manager.mark_operations_as_undone(batch_id, [operations[0]])
+        partial = manager.get_all_history()[0]
+        self.assertFalse(partial["undone"])
+        self.assertEqual(len(partial["undone_operations"]), 1)
+
+        manager.mark_operations_as_undone(batch_id, [operations[1]])
+        complete = manager.get_all_history()[0]
+        self.assertTrue(complete["undone"])
+        self.assertEqual(len(complete["undone_operations"]), 2)
+
+    def test_save_failure_is_reported_to_caller(self):
+        manager = self.make_manager()
+        with patch.object(manager, "_save_data", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                manager.add_batch_record("C:/Downloads", [{"filename": "a.pdf"}])
+
     def test_mark_as_undone_updates_only_the_matching_batch(self):
         manager = self.make_manager()
         manager.add_batch_record("C:/First", [{"filename": "first.pdf"}])
