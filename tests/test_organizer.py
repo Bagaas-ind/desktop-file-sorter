@@ -105,5 +105,56 @@ class TestOrganizer(unittest.TestCase):
         self.assertEqual(moved["aplikasi.exe"].read_text(encoding="utf-8"), expected_exe)
 
 
+    def test_organize_uses_the_supplied_preview_instead_of_rescanning(self):
+        extra_file = self.test_path / "added-after-preview.txt"
+        preview_file = self.test_path / "preview.pdf"
+        preview_file.write_text("preview content", encoding="utf-8")
+        extra_file.write_text("not in preview", encoding="utf-8")
+
+        preview = [{
+            "name": preview_file.name,
+            "path": str(preview_file),
+            "category": "PDF",
+        }]
+        success, errors = FileOrganizer(self.test_path).organize(files=preview)
+
+        self.assertEqual(len(success), 1)
+        self.assertEqual(errors, [])
+        self.assertTrue((self.test_path / "PDF" / "preview.pdf").exists())
+        self.assertTrue(extra_file.exists())
+
+    def test_organize_rejects_preview_paths_outside_target_folder(self):
+        outside_dir = Path(self.test_dir.name).parent / (Path(self.test_dir.name).name + "-outside")
+        outside_dir.mkdir()
+        outside_file = outside_dir / "outside.pdf"
+        outside_file.write_text("keep outside", encoding="utf-8")
+        try:
+            preview = [{
+                "name": outside_file.name,
+                "path": str(outside_file),
+                "category": "PDF",
+            }]
+            success, errors = FileOrganizer(self.test_path).organize(files=preview)
+
+            self.assertEqual(success, [])
+            self.assertEqual(len(errors), 1)
+            self.assertTrue(outside_file.exists())
+        finally:
+            outside_file.unlink(missing_ok=True)
+            outside_dir.rmdir()
+
+    def test_organize_rejects_invalid_destination_categories(self):
+        preview = [{
+            "name": self.pdf_file.name,
+            "path": str(self.pdf_file),
+            "category": "../outside",
+        }]
+        success, errors = FileOrganizer(self.test_path).organize(files=preview)
+
+        self.assertEqual(success, [])
+        self.assertEqual(len(errors), 1)
+        self.assertTrue(self.pdf_file.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

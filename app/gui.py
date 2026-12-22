@@ -181,9 +181,14 @@ class DesktopFileSorterApp:
             if not messagebox.askyesno("Konfirmasi", "File asli pada folder Downloads akan dipindahkan ke folder kategori masing-masing. Lanjutkan?"):
                 return
 
+        # Snapshot the preview before starting the worker so a later scan
+        # cannot change which files this confirmation applies to.
+        preview_files = list(self.scanned_files)
+        target_dir = self.target_dir
+
         def task():
-            organizer = FileOrganizer(self.target_dir)
-            success, errors = organizer.organize()
+            organizer = FileOrganizer(target_dir)
+            success, errors = organizer.organize(files=preview_files)
             if success:
                 self.history_mgr.add_batch_record(str(self.target_dir), success)
             self.root.after(0, lambda: self.finish_organize(success, errors))
