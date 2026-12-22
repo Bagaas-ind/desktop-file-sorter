@@ -16,7 +16,7 @@ class TestUndo(unittest.TestCase):
     def test_undo_does_not_overwrite_existing_original_file(self):
         success, _ = FileOrganizer(self.test_path).organize()
         self.sample_file.write_text("newer file", encoding="utf-8")
-        success_undo, errors_undo = FileOrganizer.undo_operation(success)
+        success_undo, errors_undo = FileOrganizer.undo_operation(success, self.test_path)
         self.assertEqual(success_undo, [])
         self.assertEqual(len(errors_undo), 1)
         self.assertEqual(self.sample_file.read_text(encoding="utf-8"), "newer file")
@@ -25,7 +25,7 @@ class TestUndo(unittest.TestCase):
     def test_undo_restoration(self):
         success, _ = FileOrganizer(self.test_path).organize()
         self.assertTrue((self.test_path / "XLSX" / "laporan.xlsx").exists())
-        success_undo, errors_undo = FileOrganizer.undo_operation(success)
+        success_undo, errors_undo = FileOrganizer.undo_operation(success, self.test_path)
         self.assertEqual(len(success_undo), 1)
         self.assertEqual(errors_undo, [])
         self.assertTrue(self.sample_file.exists())
@@ -34,7 +34,7 @@ class TestUndo(unittest.TestCase):
     def test_undo_reports_missing_organized_file(self):
         success, _ = FileOrganizer(self.test_path).organize()
         (self.test_path / "XLSX" / "laporan.xlsx").unlink()
-        restored, errors = FileOrganizer.undo_operation(success)
+        restored, errors = FileOrganizer.undo_operation(success, self.test_path)
         self.assertEqual(restored, [])
         self.assertEqual(len(errors), 1)
         self.assertIn("tidak ditemukan", errors[0]["reason"])
