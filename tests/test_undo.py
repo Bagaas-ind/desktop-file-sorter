@@ -31,6 +31,13 @@ class TestUndo(unittest.TestCase):
         self.assertTrue(self.sample_file.exists())
         self.assertFalse((self.test_path / "XLSX" / "laporan.xlsx").exists())
 
+    def test_undo_handles_malformed_history_record_without_crashing(self):
+        restored, errors = FileOrganizer.undo_operation(
+            [None, {"new_path": None, "original_path": 42}], self.test_path
+        )
+        self.assertEqual(restored, [])
+        self.assertEqual(len(errors), 2)
+
     def test_undo_reports_missing_organized_file(self):
         success, _ = FileOrganizer(self.test_path).organize()
         (self.test_path / "XLSX" / "laporan.xlsx").unlink()
