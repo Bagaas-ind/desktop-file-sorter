@@ -72,6 +72,8 @@ class FileOrganizer:
                 if not category or Path(category).name != category or category in {".", ".."}:
                     raise ValueError("Kategori riwayat tidak valid.")
                 expected_category_dir = root / category
+                if expected_category_dir.is_symlink():
+                    raise ValueError("Folder kategori riwayat tidak boleh berupa symbolic link.")
 
                 # Local JSON history is untrusted input, not an arbitrary move instruction.
                 if original_path.parent.resolve() != root:
