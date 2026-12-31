@@ -82,15 +82,29 @@ class HistoryManager:
             completed = item.get("undone_operations", [])
             if not isinstance(completed, list):
                 completed = []
+            recorded = item.get("operations", [])
+            recorded_paths = {
+                entry.get("original_path")
+                for entry in recorded
+                if isinstance(entry, dict)
+                and isinstance(entry.get("original_path"), str)
+                and entry.get("original_path")
+            } if isinstance(recorded, list) else set()
             completed_paths = {
-                entry.get("original_path") for entry in completed if isinstance(entry, dict)
+                entry.get("original_path")
+                for entry in completed
+                if isinstance(entry, dict)
+                and entry.get("original_path") in recorded_paths
             }
             for operation in operations:
-                if isinstance(operation, dict) and operation.get("original_path") not in completed_paths:
+                if not isinstance(operation, dict):
+                    continue
+                original_path = operation.get("original_path")
+                if original_path in recorded_paths and original_path not in completed_paths:
                     completed.append(operation)
-                    completed_paths.add(operation.get("original_path"))
+                    completed_paths.add(original_path)
             item["undone_operations"] = completed
-            total = len(item.get("operations", [])) if isinstance(item.get("operations"), list) else 0
+            total = len(recorded_paths)
             item["undone"] = total > 0 and len(completed_paths) >= total
             break
         self._save_data(history)
