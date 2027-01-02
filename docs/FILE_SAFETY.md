@@ -16,3 +16,14 @@ Undo can restore a moved file only when the recorded destination still exists an
 
 ## Scope
 The documented scan behavior is non-recursive: only files directly inside the selected folder are considered. Nested folders are not traversed. Review the preview before every batch.
+
+## Recovery review
+
+After a batch completes:
+- Compare the completed-operation count with the previewed item count.
+- Inspect skipped and failed entries instead of assuming the whole batch succeeded.
+- Confirm that every undo record refers to an operation from that batch.
+- Do not delete history while a recovery operation is in progress.
+- Re-scan the source and destination folders before retrying a failed item.
+
+If a file's state is ambiguous, preserve both the file and its history record for manual inspection.
